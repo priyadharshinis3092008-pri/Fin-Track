@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinTrack</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>💰 FinTrack</h1>
+
+    <div class="balance-box">
+        <h2>Total Balance</h2>
+        <h3 id="balance">₹0</h3>
+    </div>
+
+    <div class="summary">
+        <div class="income-box">
+            <h3>Income</h3>
+            <p id="income">₹0</p>
+        </div>
+
+        <div class="expense-box">
+            <h3>Expense</h3>
+            <p id="expense">₹0</p>
+        </div>
+    </div>
+
+    <div class="form">
+        <input type="text" id="description" placeholder="Description">
+
+        <input type="number" id="amount" placeholder="Amount">
+
+        <select id="type">
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+        </select>
+        
+
+        <button onclick="addTransaction()">
+            Add Transaction
+        </button>
+        <button onclick="toggleDarkMode()">
+🌙 Dark Mode
+</button>
+<button onclick="clearTransactions()">
+🗑 Clear All
+</button>
+        
+    </div>
+    <input
+type="text"
+id="search"
+placeholder="🔍 Search Transaction"
+onkeyup="searchTransaction()">
+
+
+    <h2>Transaction History</h2>
+
+    <ul id="transactionList"></ul>
+    <div class="goal-container">
+    <input type="number" id="goal" placeholder="Set Savings Goal">
+
+    <button onclick="setGoal()">
+        🎯 Set Goal
+    </button>
+</div>
+
+<p id="goalStatus"></p>
+    
+    
+    
+
+</div>
+
+<script>
+
+let income = 0;
+let expense = 0;
+let goal = 0;
+
+function addTransaction(){
+
+    let description =
+    document.getElementById("description").value;
+
+    let amount =
+    Number(document.getElementById("amount").value);
+
+    let type =
+    document.getElementById("type").value;
+
+    if(description === "" || amount <= 0){
+        alert("Please enter valid details");
+        return;
+    }
+
+    let li = document.createElement("li");
+
+    let date = new Date().toLocaleString();
+
+    if(type === "income"){
+        income += amount;
+        li.classList.add("income-item");
+    }else{
+        expense += amount;
+        li.classList.add("expense-item");
+    }
+
+    li.innerHTML =
+    `<span>${description}</span>
+     <span>₹${amount}</span>`;
+
+    let time = document.createElement("small");
+    time.innerText = date;
+    li.appendChild(time);
+
+    let btn = document.createElement("button");
+    btn.innerText = "❌";
+
+    btn.onclick = function(){
+        li.remove();
+    };
+
+    li.appendChild(btn);
+
+    document.getElementById("transactionList")
+    .appendChild(li);
+
+    document.getElementById("income").innerText =
+    "₹" + income;
+
+    document.getElementById("expense").innerText =
+    "₹" + expense;
+
+    document.getElementById("balance").innerText =
+    "₹" + (income - expense);
+
+    if((income - expense) >= goal && goal > 0){
+        document.getElementById("goalStatus").innerText =
+        "🎉 Goal Achieved!";
+    }
+
+    document.getElementById("description").value = "";
+    document.getElementById("amount").value = "";
+}
+
+function searchTransaction(){
+
+    let input =
+    document.getElementById("search")
+    .value
+    .toLowerCase();
+
+    let items =
+    document.querySelectorAll("#transactionList li");
+
+    items.forEach(function(item){
+
+        if(item.textContent
+        .toLowerCase()
+        .includes(input)){
+
+            item.style.display = "flex";
+
+        }else{
+
+            item.style.display = "none";
+        }
+
+    });
+}
+
+function setGoal(){
+
+    goal =
+    Number(document.getElementById("goal").value);
+
+    document.getElementById("goalStatus")
+    .innerText =
+    "Goal: ₹" + goal;
+}
+
+function toggleDarkMode(){
+
+    document.body.classList.toggle("dark");
+
+}
+
+function clearTransactions(){
+
+    document.getElementById("transactionList")
+    .innerHTML = "";
+
+    income = 0;
+    expense = 0;
+
+    document.getElementById("income").innerText = "₹0";
+    document.getElementById("expense").innerText = "₹0";
+    document.getElementById("balance").innerText = "₹0";
+}
+
+</script>
+
+</body>
+</html>
